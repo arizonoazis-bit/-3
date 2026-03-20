@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060610">
+<title>Программатор Желаний</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#060610;--s1:#0f0f20;--s2:#161628;
+  --gold:#d4a843;--glo:#e8c96a;--gdim:rgba(212,168,67,.14);
+  --pur:#8b6bb5;--purx:rgba(139,107,181,.12);
+  --tx:#ede9db;--txd:rgba(237,233,219,.55);--txm:rgba(237,233,219,.28);
+  --brd:rgba(212,168,67,.18);--brdh:rgba(212,168,67,.4);
+  --r8:8px;--r12:12px;--r16:16px;--r24:24px;
+  --shadow:0 8px 40px rgba(0,0,0,.6);
+  --glow:0 0 60px rgba(212,168,67,.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{height:100%}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:'Cormorant Garamond',serif;
+  min-height:100dvh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══ CANVAS BACKGROUND ═══════════════════════════════════ */
+#cosmos{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ═══ APP SHELL ════════════════════════════════════════════ */
+.shell{
+  position:relative;z-index:1;
+  max-width:700px;margin:0 auto;
+  padding:0 20px calc(env(safe-area-inset-bottom,0px) + 130px);
+  min-height:100dvh;
+}
+
+/* ═══ HEADER ═══════════════════════════════════════════════ */
+.hdr{text-align:center;padding:52px 0 28px;position:relative}
+
+.orb{
+  width:72px;height:72px;margin:0 auto 22px;
+  position:relative;cursor:default;
+}
+.orb-svg{width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(212,168,67,.45))}
+.orb::after{
+  content:'';position:absolute;inset:-12px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,168,67,.18) 0%,transparent 65%);
+  animation:orbpulse 3.5s ease-in-out infinite;
+}
+@keyframes orbpulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.25);opacity:1}}
+
+.app-title{
+  font-family:'Cinzel',serif;
+  font-size:clamp(20px,5.5vw,36px);
+  font-weight:400;letter-spacing:.18em;
+  color:var(--glo);
+  text-shadow:0 0 50px rgba(212,168,67,.35),0 2px 4px rgba(0,0,0,.8);
+}
+.app-sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:13px;letter-spacing:.25em;
+  color:var(--txm);margin-top:6px;
+}
+.badge-wrap{margin-top:10px;min-height:26px}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(212,168,67,.1);
+  border:1px solid rgba(212,168,67,.28);
+  border-radius:100px;padding:3px 14px;
+  font-family:'Cinzel',serif;font-size:10px;
+  color:var(--gold);letter-spacing:.2em;
+}
+
+/* ═══ MOTIVE STRIP ═════════════════════════════════════════ */
+.motive{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,rgba(212,168,67,.07),rgba(139,107,181,.07));
+  border:1px solid var(--brd);border-radius:var(--r12);
+  padding:16px 22px;margin:0 0 18px;text-align:center;
+}
+.motive::before{
+  content:'';position:absolute;top:0;left:-100%;
+  width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(212,168,67,.06),transparent);
+  animation:shimmer 5s linear infinite;
+}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+.motive-txt{
+  font-style:italic;font-size:clamp(15px,3.5vw,18px);
+  color:var(--glo);letter-spacing:.04em;
+  transition:opacity .6s,transform .6s;
+}
+.motive-txt.fade{opacity:0;transform:translateY(4px)}
+
+/* ═══ COUNTDOWN ════════════════════════════════════════════ */
+.cdown{
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(135deg,var(--s1),var(--s2));
+  border:1px solid var(--brd);border-radius:var(--r16);
+  padding:18px 22px;margin-bottom:20px;
+  box-shadow:var(--glow);
+  animation:fadein .5s ease;
+}
+.cdown-bell{font-size:26px;animation:bellswing 2.5s ease-in-out infinite}
+@keyframes bellswing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.cdown-lbl{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--txm);margin-bottom:3px}
+.cdown-num{
+  font-family:'Cinzel',serif;
+  font-size:clamp(22px,5vw,30px);color:var(--glo);
+  text-shadow:0 0 20px rgba(212,168,67,.3);
+}
+.cdown-num b{font-size:clamp(32px,7vw,46px);margin-right:5px;font-weight:600}
+
+/* ═══ PANELS ═══════════════════════════════════════════════ */
+
+/* Mobile: tab switcher */
+.tabs{
+  display:flex;gap:6px;
+  background:var(--s1);border:1px solid var(--brd);
+  border-radius:var(--r12);padding:4px;margin-bottom:16px;
+}
+.tab{
+  flex:1;padding:10px 6px;
+  background:none;border:none;border-radius:9px;
+  color:var(--txm);font-family:'Cinzel',serif;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:background .2s,color .2s;
+}
+.tab.on{background:rgba(212,168,67,.1);color:var(--glo)}
+
+.pane{display:none}
+.pane.on{display:block;animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Desktop: side-by-side */
+@media(min-width:680px){
+  .tabs{display:none}
+  .pane{display:block!important;animation:none}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+}
+.grid{display:contents}
+
+.card{
+  background:linear-gradient(160deg,var(--s1) 0%,var(--s2) 100%);
+  border:1px solid var(--brd);border-radius:var(--r16);
+  padding:22px;box-shadow:var(--shadow);
+}
+.card-lbl{
+  font-family:'Cinzel',serif;font-size:9px;
+  letter-spacing:.3em;text-transform:uppercase;
+  color:var(--txm);margin-bottom:16px;
+}
+
+/* ═══ INPUT ════════════════════════════════════════════════ */
+.inp-wrap{position:relative;margin-bottom:12px}
+.inp{
+  width:100%;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--brd);border-radius:var(--r8);
+  padding:13px 15px;
+  color:var(--tx);font-family:'Cormorant Garamond',serif;
+  font-size:16px;resize:none;outline:none;
+  height:76px;
+  transition:border-color .3s,box-shadow .3s;
+  -webkit-appearance:none;
+}
+.inp:focus{border-color:var(--brdh);box-shadow:0 0 24px rgba(212,168,67,.12)}
+.inp::placeholder{color:var(--txm)}
+
+.ctr{text-align:right;font-size:10px;color:var(--txm);margin-top:7px;letter-spacing:.1em;font-family:sans-serif}
+
+.btn-add{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#8a6520,var(--gold) 50%,#8a6520);
+  background-size:200% 100%;
+  border:none;border-radius:var(--r8);
+  color:#060610;font-family:'Cinzel',serif;
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background-position .5s,transform .2s,box-shadow .3s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-add:hover{background-position:100% 0;transform:translateY(-1px);box-shadow:0 8px 28px rgba(212,168,67,.3)}
+.btn-add:active{transform:translateY(1px)}
+
+/* ═══ WISH CARDS ═══════════════════════════════════════════ */
+.wlist{display:flex;flex-direction:column;gap:9px}
+@media(min-width:680px){.wlist{max-height:460px;overflow-y:auto;padding-right:3px}}
+.wlist::-webkit-scrollbar{width:3px}
+.wlist::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+.wcard{
+  background:linear-gradient(135deg,rgba(212,168,67,.05),rgba(139,107,181,.05));
+  border:1px solid rgba(212,168,67,.14);
+  border-radius:var(--r12);padding:13px 15px;
+  position:relative;overflow:hidden;
+  animation:cardIn .45s cubic-bezier(.34,1.56,.64,1);
+  transition:border-color .3s,transform .25s,box-shadow .25s;
+}
+.wcard:hover{border-color:var(--brdh);transform:translateX(4px);box-shadow:0 4px 24px rgba(212,168,67,.08)}
+.wcard.top{border-color:rgba(212,168,67,.35);box-shadow:0 0 30px rgba(212,168,67,.07)}
+.wcard.top::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--glo),var(--pur));
+  border-radius:3px 0 0 3px;
+}
+@keyframes cardIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.wcard-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+.wemoji{font-size:17px;flex-shrink:0;margin-top:1px}
+.wtxt{font-size:clamp(15px,3vw,17px);color:var(--tx);line-height:1.3;flex:1}
+.wdel{
+  background:none;border:none;color:var(--txm);
+  font-size:13px;cursor:pointer;padding:2px 5px;
+  border-radius:4px;flex-shrink:0;
+  transition:color .2s,background .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.wdel:hover{color:#e06060;background:rgba(224,96,96,.1)}
+.wdate{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;letter-spacing:.14em;color:var(--gold);
+  font-family:sans-serif;
+}
+.wdays{margin-left:auto;font-size:10px;color:var(--txm)}
+
+/* ═══ EMPTY STATE ══════════════════════════════════════════ */
+.empty{text-align:center;padding:34px 16px;color:var(--txm)}
+.empty-ico{font-size:38px;margin-bottom:12px;opacity:.35;animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.empty-txt{font-style:italic;font-size:16px;color:var(--txm)}
+
+/* ═══ CTA BAR ══════════════════════════════════════════════ */
+.cta-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:linear-gradient(0deg,var(--bg) 55%,transparent);
+  padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));
+  text-align:center;
+}
+.cta-inner{max-width:520px;margin:0 auto}
+.btn-cta{
+  width:100%;padding:17px 28px;
+  background:linear-gradient(135deg,var(--s2),#1e1e38);
+  border:1px solid var(--gold);border-radius:var(--r12);
+  color:var(--glo);font-family:'Cinzel',serif;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+  box-shadow:0 0 35px rgba(212,168,67,.18);
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-cta::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(212,168,67,.1),rgba(139,107,181,.08));
+  opacity:0;transition:opacity .3s;
+}
+.btn-cta:hover::before{opacity:1}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 10px 45px rgba(212,168,67,.32);border-color:var(--glo)}
+.btn-cta:active{transform:translateY(1px)}
+.cta-fire{margin-right:8px;font-size:15px}
+.cta-note{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--txm);margin-top:7px;letter-spacing:.14em}
+
+/* ═══ MODAL ════════════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(6,6,16,.88);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s;
+}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{
+  background:linear-gradient(160deg,#131326,#1a1a34);
+  border:1px solid var(--brd);border-radius:var(--r24);
+  padding:38px 30px;max-width:400px;width:100%;
+  text-align:center;position:relative;
+  transform:scale(.88) translateY(24px);
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 50px 100px rgba(0,0,0,.7),0 0 70px rgba(212,168,67,.1);
+}
+.overlay.on .modal{transform:scale(1) translateY(0)}
+.modal-x{
+  position:absolute;top:14px;right:14px;
+  background:none;border:none;color:var(--txm);
+  font-size:17px;cursor:pointer;padding:5px 9px;
+  border-radius:6px;transition:color .2s,background .2s;
+}
+.modal-x:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.modal-star{font-size:50px;margin-bottom:14px;display:block;animation:orbpulse 2.5s ease-in-out infinite}
+.modal-h{font-family:'Cinzel',serif;font-size:clamp(18px,5vw,24px);font-weight:400;color:var(--glo);margin-bottom:10px;letter-spacing:.08em}
+.modal-body{font-size:14px;color:var(--txd);line-height:1.7;margin-bottom:14px}
+.flist{list-style:none;text-align:left;margin:0 0 16px;display:flex;flex-direction:column;gap:7px}
+.flist li{font-size:13px;color:var(--txd);display:flex;align-items:center;gap:10px}
+.flist li::before{content:'✦';color:var(--gold);font-size:9px;flex-shrink:0}
+.modal-price{font-family:'Cinzel',serif;font-size:38px;color:var(--glo);font-weight:600;margin-bottom:2px;text-shadow:0 0 30px rgba(212,168,67,.3)}
+.modal-psub{font-size:10px;letter-spacing:.22em;color:var(--txm);text-transform:uppercase;margin-bottom:22px}
+.btn-activate{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(135deg,#8a6520,var(--gold) 50%,#8a6520);
+  background-size:200% 100%;
+  border:none;border-radius:var(--r12);
+  color:#060610;font-family:'Cinzel',serif;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:pointer;font-weight:600;text-decoration:none;
+  transition:background-position .5s,transform .2s,box-shadow .3s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-activate:hover{background-position:100% 0;transform:translateY(-1px);box-shadow:0 10px 28px rgba(212,168,67,.45)}
+.modal-disc{font-size:11px;color:var(--txm);margin-top:12px;line-height:1.6;letter-spacing:.04em}
+
+/* ═══ TOAST ════════════════════════════════════════════════ */
+.toast{
+  position:fixed;z-index:200;
+  background:var(--s2);border:1px solid var(--brd);
+  border-radius:var(--r12);padding:13px 18px;
+  font-size:13px;color:var(--tx);
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  pointer-events:none;
+  /* desktop: top-right */
+  top:20px;right:20px;max-width:280px;
+  transform:translateX(120%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+@media(max-width:679px){
+  .toast{top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:16px;max-width:none;text-align:center;transform:translateY(-120%)}
+  .toast.on{transform:translateY(0)!important}
+}
+.toast.on{transform:translateX(0)}
+
+/* ═══ PARTICLES (canvas overlay) ══════════════════════════ */
+/* handled by JS */
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="orb">
+      <svg class="orb-svg" viewBox="0 0 72 72" fill="none">
+        <circle cx="36" cy="36" r="35" stroke="rgba(212,168,67,.25)" stroke-width="1"/>
+        <circle cx="36" cy="36" r="28" stroke="rgba(212,168,67,.12)" stroke-width=".5" stroke-dasharray="3 5"/>
+        <path d="M36 10 L39.5 26 L56 26 L43 35.5 L47.5 52 L36 43 L24.5 52 L29 35.5 L16 26 L32.5 26 Z"
+              fill="rgba(212,168,67,.13)" stroke="#d4a843" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="36" cy="36" r="3.5" fill="#d4a843" opacity=".9"/>
+        <circle cx="36" cy="36" r="1.5" fill="#e8c96a"/>
+      </svg>
+    </div>
+    <h1 class="app-title">Программатор Желаний</h1>
+    <p class="app-sub">Запусти силу намерения</p>
+    <div class="badge-wrap">
+      <div class="badge" id="badge" style="display:none">✦ Путь Активирован</div>
+    </div>
+  </header>
+
+  <!-- MOTIVE -->
+  <div class="motive">
+    <p class="motive-txt" id="motive">Каждое желание уже начало своё путешествие к тебе</p>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="cdown" id="cdown" style="display:none">
+    <div class="cdown-bell">🔔</div>
+    <div>
+      <div class="cdown-lbl">До исполнения главного желания</div>
+      <div class="cdown-num"><b id="cdays">—</b> дней</div>
+    </div>
+  </div>
+
+  <!-- TABS (mobile) -->
+  <div class="tabs">
+    <button class="tab on" onclick="tab('in',this)">✦ Желание</button>
+    <button class="tab"    onclick="tab('ls',this)">📋 Список</button>
+  </div>
+
+  <!-- GRID / PANES -->
+  <div class="grid">
+    <div class="pane on" id="pane-in">
+      <div class="card">
+        <div class="card-lbl">Введи своё желание</div>
+        <div class="inp-wrap">
+          <textarea class="inp" id="inp" placeholder="Напиши своё желание…" maxlength="200"></textarea>
+        </div>
+        <button class="btn-add" onclick="addWish()">✦ Запрограммировать</button>
+        <div class="ctr" id="ctr">0 / 10</div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-ls">
+      <div class="card">
+        <div class="card-lbl">Твои желания</div>
+        <div class="wlist" id="wlist">
+          <div class="empty">
+            <div class="empty-ico">🌟</div>
+            <div class="empty-txt">Твои желания появятся здесь</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<!-- CTA -->
+<div class="cta-bar">
+  <div class="cta-inner">
+    <button class="btn-cta" onclick="openModal()">
+      <span class="cta-fire">🔥</span>Узнать путь к исполнению
+    </button>
+    <p class="cta-note">Активирует процесс достижения · $1 / месяц</p>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+  <div class="modal" id="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <span class="modal-star">✨</span>
+    <h2 class="modal-h">Активируй своё желание</h2>
+    <p class="modal-body">Ты уже сделал первый шаг — записал желание.<br>Теперь запусти процесс достижения:</p>
+    <ul class="flist">
+      <li>Персональный маршрут к каждому желанию</li>
+      <li>Ежедневные напоминания и аффирмации</li>
+      <li>Особые послания в ключевые моменты</li>
+      <li>Трекер прогресса и точки роста</li>
+    </ul>
+    <div class="modal-price">$1</div>
+    <div class="modal-psub">в месяц · отмена в любой момент</div>
+    <a class="btn-activate"
+       href="https://boosty.to/novmirmeta/purchase/3853179?ssource=DIRECT&share=subscription_link"
+       target="_blank" rel="noopener"
+       onclick="subscribe()">✦ Активировать путь</a>
+    <p class="modal-disc">Подписка повышает вероятность исполнения желания — за счёт фокуса, намерения и ежедневного напоминания о цели.</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-t"></span></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   COSMOS CANVAS
+══════════════════════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('cosmos');
+  const ctx=c.getContext('2d');
+  let W,H,stars=[],shooters=[],particles=[];
+
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;makeStars()}
+  function makeStars(){
+    stars=[];
+    const n=Math.floor((W*H)/4000);
+    for(let i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,a:Math.random(),da:(Math.random()-.5)*.005,color:Math.random()<.15?'rgba(180,140,255,':'rgba(255,250,220,'});
+  }
+
+  function addShooter(){
+    shooters.push({x:Math.random()*W*.7,y:Math.random()*H*.4,vx:4+Math.random()*5,vy:2+Math.random()*3,a:1,trail:[]});
+  }
+
+  function addParticle(x,y){
+    const cols=['rgba(212,168,67,','rgba(232,201,106,','rgba(180,140,255,','rgba(255,250,200,'];
+    for(let i=0;i<8;i++){
+      const ang=Math.random()*Math.PI*2,spd=1+Math.random()*3;
+      particles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,a:1,r:1+Math.random()*2,col:cols[Math.floor(Math.random()*cols.length)]});
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // nebula
+    const g=ctx.createRadialGradient(W*.15,H*.2,0,W*.15,H*.2,W*.45);
+    g.addColorStop(0,'rgba(100,60,160,.06)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const g2=ctx.createRadialGradient(W*.85,H*.8,0,W*.85,H*.8,W*.4);
+    g2.addColorStop(0,'rgba(180,130,40,.05)');g2.addColorStop(1,'transparent');
+    ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+
+    // stars
+    stars.forEach(s=>{
+      s.a+=s.da;
+      if(s.a>1||s.a<.1){s.da=-s.da}
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.color+s.a+')';ctx.fill();
+    });
+
+    // shooting stars
+    shooters=shooters.filter(s=>{
+      s.trail.push({x:s.x,y:s.y});
+      if(s.trail.length>22)s.trail.shift();
+      s.x+=s.vx;s.y+=s.vy;s.a-=.03;
+      if(s.a<=0){addParticle(s.x,s.y);return false;}
+      s.trail.forEach((p,i)=>{
+        const fa=(i/s.trail.length)*s.a*.7;
+        ctx.beginPath();ctx.arc(p.x,p.y,.8+i*.04,0,Math.PI*2);
+        ctx.fillStyle=`rgba(232,210,130,${fa})`;ctx.fill();
+      });
+      ctx.beginPath();ctx.arc(s.x,s.y,1.5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,245,200,${s.a})`;ctx.fill();
+      return true;
+    });
+
+    // particles
+    particles=particles.filter(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.a-=.025;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.col+p.a+')';ctx.fill();
+      return p.a>0;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  setInterval(addShooter,4500);
+  window.addEventListener('resize',resize);
+  resize();draw();
+})();
+
+/* ══════════════════════════════════════════════════════════
+   APP LOGIC
+══════════════════════════════════════════════════════════ */
+const MOTIVES=[
+  'Ты уже близко. Остался один шаг',
+  'Не упусти этот момент',
+  'Желание ждёт твоего решения',
+  'Активируй исполнение — время пришло',
+  'Ты почти у цели',
+  'Вселенная уже слышит тебя',
+  'Каждый день приближает тебя к мечте',
+  'Твоё намерение сильнее, чем ты думаешь',
+  'Один шаг отделяет тебя от начала пути',
+  'Желание уже начало своё движение к тебе',
+];
+
+const TYPES=[
+  {k:['деньги','рубл','доллар','евро','млн','тысяч','зарабат','доход','бизнес','прибыль'],m:[8,14],e:'💰'},
+  {k:['машин','автомобил','авто','bmw','mercedes','tesla','porsche'],m:[10,18],e:'🚗'},
+  {k:['квартир','дом','жильё','недвижим','переехат'],m:[14,24],e:'🏠'},
+  {k:['путешеств','поехат','отдых','отпуск','страну','загранич'],m:[3,8],e:'✈️'},
+  {k:['здоров','похудет','спорт','фитнес','вес','форм'],m:[4,10],e:'💪'},
+  {k:['любов','отношен','встрет','пару','семь','свадьб'],m:[4,12],e:'💞'},
+  {k:['работ','карьер','должност','повышен','уволиться'],m:[3,8],e:'📈'},
+  {k:['учёб','университет','диплом','курс','образован'],m:[6,18],e:'🎓'},
+];
+
+let wishes=JSON.parse(localStorage.getItem('w')||'[]');
+let subscribed=localStorage.getItem('sub')==='1';
+let notifTimer=null;
+
+/* utils */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function emoji(t){const l=t.toLowerCase();for(const x of TYPES)if(x.k.some(k=>l.includes(k)))return x.e;return'🎯'}
+function genDate(t){const l=t.toLowerCase();let r=[5,16];for(const x of TYPES)if(x.k.some(k=>l.includes(k))){r=x.m;break}const m=r[0]+Math.floor(Math.random()*(r[1]-r[0]+1));const d=new Date();d.setMonth(d.getMonth()+m);d.setDate(1+Math.floor(Math.random()*28));return d}
+function fmtDate(d){return new Date(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function days(d){const n=new Date();n.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);return Math.round((x-n)/86400000)}
+function save(){localStorage.setItem('w',JSON.stringify(wishes))}
+
+/* render */
+function render(){
+  const list=document.getElementById('wlist');
+  const ctr=document.getElementById('ctr');
+  const cdown=document.getElementById('cdown');
+  ctr.textContent=wishes.length+' / 10';
+  if(!wishes.length){
+    list.innerHTML='<div class="empty"><div class="empty-ico">🌟</div><div class="empty-txt">Твои желания появятся здесь</div></div>';
+    cdown.style.display='none';return;
+  }
+  list.innerHTML=wishes.map((w,i)=>`
+    <div class="wcard ${i===0?'top':''}">
+      <div class="wcard-top">
+        <span class="wemoji">${w.e}</span>
+        <span class="wtxt">${esc(w.t)}</span>
+        <button class="wdel" onclick="del(${i})">✕</button>
+      </div>
+      <div class="wdate">📅 ${fmtDate(w.d)}<span class="wdays">${days(w.d)} дней</span></div>
+    </div>`).join('');
+  document.getElementById('cdays').textContent=days(wishes[0].d);
+  cdown.style.display='flex';
+}
+
+/* actions */
+function addWish(){
+  const inp=document.getElementById('inp');
+  const t=(inp.value||'').trim();
+  if(!t){toast('✍️ Напиши своё желание');return}
+  if(wishes.length>=10){toast('✦ Максимум 10 желаний');return}
+  const d=genDate(t);
+  wishes.unshift({t,e:emoji(t),d:d.toISOString()});
+  save();inp.value='';render();
+  toast('🌟 Запрограммировано на '+fmtDate(d));
+  /* auto-switch to list on mobile */
+  const lb=document.querySelectorAll('.tab')[1];
+  if(lb&&!lb.classList.contains('on'))tab('ls',lb);
+}
+
+function del(i){wishes.splice(i,1);save();render()}
+
+/* modal */
+function openModal(){document.getElementById('overlay').classList.add('on')}
+function closeModal(){document.getElementById('overlay').classList.remove('on')}
+function outsideClose(e){if(e.target===document.getElementById('overlay'))closeModal()}
+
+function subscribe(){
+  subscribed=true;localStorage.setItem('sub','1');
+  document.getElementById('badge').style.display='inline-flex';
+  startNotifs();
+  /* modal closes naturally via link navigation, but also close after short delay */
+  setTimeout(closeModal,800);
+}
+
+/* toast */
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toast-t').textContent=msg;
+  el.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3600);
+}
+
+/* notifications */
+function startNotifs(){
+  if(!subscribed||!wishes.length)return;
+  if(notifTimer)clearInterval(notifTimer);
+  const msgs=['🔔 До твоей цели осталось '+days(wishes[0].d)+' дней','✨ Ты приближаешься к своей мечте','🌟 Не забывай, чего ты хочешь'];
+  let i=0;notifTimer=setInterval(()=>{toast(msgs[i++%msgs.length])},28000);
+}
+
+/* motive rotation */
+function rotateMotive(){
+  const el=document.getElementById('motive');
+  el.classList.add('fade');
+  setTimeout(()=>{el.textContent=MOTIVES[Math.floor(Math.random()*MOTIVES.length)];el.classList.remove('fade')},600);
+}
+setInterval(rotateMotive,8000);
+
+/* tabs */
+function tab(name,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pane-'+name).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* keyboard */
+document.getElementById('inp').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addWish()}
+});
+
+/* init */
+if(subscribed)document.getElementById('badge').style.display='inline-flex';
+startNotifs();
+render();
+</script>
+</body>
+</html>
